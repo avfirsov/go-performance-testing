@@ -22,8 +22,8 @@ func MakeBucketSpec1a2_3(specs []Spec) []Spec {
 }
 
 func (s Spec) GetRules1a() []Rule {
-	// Шаг 1: Получаем displayValues через хелпер 1а
-	displayValues := s.GetCharValuesByCharId1a("ENTITY_ID")
+	// Шаг 1: Получаем charValues через хелпер 1а
+	charValues := s.GetCharValuesByCharId1a("ENTITY_ID")
 
 	// Шаг 2: Получаем все SpecCharValueUse для TEMPLATE_ID через хелпер 1а
 	templateItems := s.GetSpecCharValueUsesByCharId1a("TEMPLATE_ID")
@@ -32,8 +32,8 @@ func (s Spec) GetRules1a() []Rule {
 	return lo.FilterMap(
 		templateItems,
 		func(item SpecCharValueUse, _ int) (Rule, bool) {
-			if item.Type_ == "FOO_BAR" {
-				return Rule{DisplayValues: displayValues}, true
+			if item.Type_ == "FOO_BAR" && item.CharValue != nil {
+				return Rule{DisplayValues: refsToStrings1a(charValues)}, true
 			}
 			return Rule{}, false
 		},
@@ -51,16 +51,16 @@ func MakeBucketSpec1b2_3(specs []Spec) []Spec {
 }
 
 func (s Spec) GetRules1b() []Rule {
-	// Шаг 1: Получаем displayValues через хелпер 1б
-	displayValues := s.GetCharValuesByCharId1b("ENTITY_ID")
+	// Шаг 1: Получаем charValues через хелпер 1б
+	charValues := s.GetCharValuesByCharId1b("ENTITY_ID")
 
 	// Шаг 2: Получаем итератор SpecCharValueUse для TEMPLATE_ID через хелпер 1б
 	templateIter := s.GetSpecCharValueUsesByCharId1b("TEMPLATE_ID")
 
 	// Шаг 3: Фильтруем и создаем Rules через it.FilterMap
 	rulesIter := it.FilterMap(templateIter, func(item SpecCharValueUse) (Rule, bool) {
-		if item.Type_ == "FOO_BAR" {
-			return Rule{DisplayValues: displayValues}, true
+		if item.Type_ == "FOO_BAR" && item.CharValue != nil {
+			return Rule{DisplayValues: refsToStrings1b(charValues)}, true
 		}
 		return Rule{}, false
 	})
@@ -155,7 +155,7 @@ func MakeBucketSpec1a_2(specs []Spec) []Spec {
 		sp.Rules = lo.FilterMap(
 			sp.GetSpecCharValueUsesByCharId("TEMPLATE_ID"),
 			func(item SpecCharValueUse, _ int) (Rule, bool) {
-				if item.Type_ == "FOO_BAR" {
+				if item.Type_ == "FOO_BAR" && item.CharValue != nil {
 					return Rule{DisplayValues: displayValues}, true
 				}
 				return Rule{}, false
@@ -184,7 +184,7 @@ func MakeBucketSpec1b_2(specs []Spec) []Spec {
 		// Версия 2: хелпер метод + ТОЛЬКО итераторы для создания Rules
 		templateIter := slices.Values(sp.GetSpecCharValueUsesByCharId("TEMPLATE_ID"))
 		rulesIter := it.FilterMap(templateIter, func(item SpecCharValueUse) (Rule, bool) {
-			if item.Type_ == "FOO_BAR" {
+			if item.Type_ == "FOO_BAR" && item.CharValue != nil {
 				return Rule{DisplayValues: displayValues}, true
 			}
 			return Rule{}, false

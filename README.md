@@ -156,6 +156,7 @@ go-perf/
 
 - [COMPARISON_TABLE.md](COMPARISON_TABLE.md) — сравнительная таблица всех версий
 - [ITERATORS_UPDATE.md](ITERATORS_UPDATE.md) — детали работы с итераторами Go 1.23+
+- [TESTING.md](TESTING.md) — тесты корректности и профилирование
 
 ## Лицензия
 

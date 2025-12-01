@@ -139,39 +139,63 @@ func (s Spec) GetSpecCharValueUsesByCharId1b(charId string) iter.Seq[SpecCharVal
 	return it.Empty[SpecCharValueUse]()
 }
 
-// GetCharValuesByCharId возвращает только ненулевые DisplayValue по charId (через for)
-func (s Spec) GetCharValuesByCharId(charId string) []string {
-	var result []string
+// refsToStrings конвертирует []*Ref в []string (через for)
+func refsToStrings(refs []*Ref) []string {
+	result := make([]string, len(refs))
+	for i, ref := range refs {
+		result[i] = ref.DisplayValue
+	}
+	return result
+}
+
+// refsToStrings1a конвертирует []*Ref в []string через lo.Map
+func refsToStrings1a(refs []*Ref) []string {
+	return lo.Map(refs, func(ref *Ref, _ int) string {
+		return ref.DisplayValue
+	})
+}
+
+// refsToStrings1b конвертирует []*Ref в []string через итераторы
+func refsToStrings1b(refs []*Ref) []string {
+	iter := it.Map(slices.Values(refs), func(ref *Ref) string {
+		return ref.DisplayValue
+	})
+	return slices.Collect(iter)
+}
+
+// GetCharValuesByCharId возвращает только ненулевые CharValue по charId (через for)
+func (s Spec) GetCharValuesByCharId(charId string) []*Ref {
+	var result []*Ref
 	for _, item := range s.GetSpecCharValueUsesByCharId(charId) {
 		if item.CharValue != nil {
-			result = append(result, item.CharValue.DisplayValue)
+			result = append(result, item.CharValue)
 		}
 	}
 	return result
 }
 
-// GetCharValuesByCharId1a возвращает только ненулевые DisplayValue через lo.FilterMap
-func (s Spec) GetCharValuesByCharId1a(charId string) []string {
+// GetCharValuesByCharId1a возвращает только ненулевые CharValue через lo.FilterMap
+func (s Spec) GetCharValuesByCharId1a(charId string) []*Ref {
 	return lo.FilterMap(
 		s.GetSpecCharValueUsesByCharId1a(charId),
-		func(item SpecCharValueUse, _ int) (string, bool) {
+		func(item SpecCharValueUse, _ int) (*Ref, bool) {
 			if item.CharValue != nil {
-				return item.CharValue.DisplayValue, true
+				return item.CharValue, true
 			}
-			return "", false
+			return nil, false
 		},
 	)
 }
 
-// GetCharValuesByCharId1b возвращает только ненулевые DisplayValue через итераторы
-func (s Spec) GetCharValuesByCharId1b(charId string) []string {
+// GetCharValuesByCharId1b возвращает только ненулевые CharValue через итераторы
+func (s Spec) GetCharValuesByCharId1b(charId string) []*Ref {
 	iter := it.FilterMap(
 		s.GetSpecCharValueUsesByCharId1b(charId),
-		func(item SpecCharValueUse) (string, bool) {
+		func(item SpecCharValueUse) (*Ref, bool) {
 			if item.CharValue != nil {
-				return item.CharValue.DisplayValue, true
+				return item.CharValue, true
 			}
-			return "", false
+			return nil, false
 		},
 	)
 	return slices.Collect(iter)
@@ -180,11 +204,11 @@ func (s Spec) GetCharValuesByCharId1b(charId string) []string {
 func MakeBucketSpec2(specs []Spec) []Spec {
 	result := make([]Spec, len(specs))
 	for i, sp := range specs {
-		displayValues := sp.GetCharValuesByCharId("ENTITY_ID")
+		charValues := sp.GetCharValuesByCharId("ENTITY_ID")
 
 		for _, item := range sp.GetSpecCharValueUsesByCharId("TEMPLATE_ID") {
 			if item.Type_ == "FOO_BAR" && item.CharValue != nil {
-				rule := Rule{DisplayValues: displayValues}
+				rule := Rule{DisplayValues: refsToStrings(charValues)}
 				sp.Rules = append(sp.Rules, rule)
 			}
 		}
@@ -200,11 +224,11 @@ func MakeBucketSpec2(specs []Spec) []Spec {
 // GetRules возвращает новые Rules для Spec (иммутабельный подход через for)
 func (s Spec) GetRules() []Rule {
 	var rules []Rule
-	displayValues := s.GetCharValuesByCharId("ENTITY_ID")
+	charValues := s.GetCharValuesByCharId("ENTITY_ID")
 
 	for _, item := range s.GetSpecCharValueUsesByCharId("TEMPLATE_ID") {
 		if item.Type_ == "FOO_BAR" && item.CharValue != nil {
-			rule := Rule{DisplayValues: displayValues}
+			rule := Rule{DisplayValues: refsToStrings(charValues)}
 			rules = append(rules, rule)
 		}
 	}
